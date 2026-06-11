@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dossiê de Crédito Corporativo | Comitê Analytics</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            /* Clean Mode + Glassmorphism Theme */
+            --bg-color: #f1f5f9; 
+            --surface: rgba(255, 255, 255, 0.75);
+            --surface-hover: rgba(255, 255, 255, 0.95);
+            --border: rgba(0, 0, 0, 0.06);
+            
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            
+            --primary: #0f172a; 
+            --primary-glow: rgba(15, 23, 42, 0.1);
+            --secondary: #3b82f6;
+            
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            
+            --glass-blur: 24px;
+            --sidebar-w: 280px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(59, 130, 246, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(139, 92, 246, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-main);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.2); }
+
+        /* Utilities */
+        .glass {
+            background: var(--surface);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.01);
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #0f172a, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Layout */
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(30px);
+            z-index: 10;
+        }
+
+        .brand {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #0f172a, #334155);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+
+        .brand-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--surface-hover);
+            color: var(--text-main);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: rgba(15, 23, 42, 0.05);
+            color: var(--primary);
+            border-color: rgba(15, 23, 42, 0.1);
+            box-shadow: inset 3px 0 0 var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item i { width: 20px; text-align: center; }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .top-header {
+            height: 76px;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-info h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge.warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); }
+        .badge.success { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .badge.danger { background: rgba(220, 38, 38, 0.1); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.2); }
+        .badge.primary { background: rgba(15, 23, 42, 0.08); color: var(--primary); border: 1px solid rgba(15, 23, 42, 0.15); }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            transition: var(--transition);
+            color: white;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: rgba(0,0,0,0.03);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+
+        .btn-primary:hover {
+            background: #334155;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px var(--primary-glow);
+        }
+
+        .slides-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+            scroll-behavior: smooth;
+        }
+
+        .slide {
+            display: none;
+            animation: slideIn 0.5s ease forwards;
+            opacity: 0;
+            transform: translateY(20px);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-header {
+            margin-bottom: 32px;
+        }
+
+        .slide-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .slide-header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 800px;
+            line-height: 1.6;
+        }
+
+        /* Grid System */
+        .grid { display: grid; gap: 24px; margin-bottom: 24px; }
+        .grid-1 { grid-template-columns: 1fr; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+        /* Cards */
+        .card {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .card-dense {
+            padding: 20px;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-subtitle {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .kpi-label { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .kpi-value { font-size: 2rem; font-weight: 700; font-family: 'Outfit', sans-serif; color: var(--text-main); }
+        .kpi-sub { font-size: 0.85rem; display: flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 500;}
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+        .text-primary { color: var(--primary); }
+        .text-muted { color: var(--text-muted); }
+
+        /* Tables */
+        .table-responsive { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); font-size: 0.85rem; }
+        th:last-child, td:last-child { border-right: none; }
+        tr:last-child td { border-bottom: none; }
+        th { text-transform: uppercase; color: var(--text-main); font-weight: 700; background: rgba(0,0,0,0.03); font-size: 0.8rem; }
+        tbody tr:hover { background: rgba(0,0,0,0.015); }
+        
+        .table-borderless th, .table-borderless td { border: none; border-bottom: 1px solid var(--border); }
+
+        /* Highlighted Table Rows (from image) */
+        .tr-highlight { background-color: #a17a2a !important; color: #ffffff !important; font-weight: 700; }
+        .tr-highlight td { border-color: #8a651f !important; }
+        .tr-sub-highlight { background-color: #fef08a !important; font-weight: 600; color: #854d0e !important; }
+        .bg-gray-row { background-color: rgba(0,0,0,0.04); font-weight: 600; }
+        .bg-blue-row { background-color: #bae6fd !important; font-weight: 600; color: #0369a1; }
+
+        /* Typography Lists */
+        .dense-list { list-style: none; padding: 0; }
+        .dense-list li { margin-bottom: 10px; font-size: 0.95rem; line-height: 1.5; color: var(--text-main); }
+        .dense-list li b { font-weight: 700; }
+        
+        /* Charts */
+        .chart-box {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-top: 16px;
+        }
+        .chart-box.large { height: 400px; }
+
+        /* Visual Elements */
+        .progress-track {
+            height: 6px; background: rgba(0,0,0,0.06); border-radius: 4px; overflow: hidden; margin-top: 8px;
+        }
+        .progress-fill { height: 100%; border-radius: 4px; }
+
+        .parecer-alert {
+            padding: 24px;
+            border-radius: 12px;
+            border-left: 4px solid var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="brand-text">Comitê de Crédito</div>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item active" onclick="showSlide(1)"><i class="fas fa-compress-alt"></i>Sumário Executivo</div>
+            <div class="nav-item" onclick="showSlide(2)"><i class="fas fa-sitemap"></i>Governança</div>
+            <div class="nav-item" onclick="showSlide(3)"><i class="fas fa-globe-americas"></i>Mercado & Risco</div>
+            <div class="nav-item" onclick="showSlide(4)"><i class="fas fa-cogs"></i>Modelo de Negócios</div>
+            <div class="nav-item" onclick="showSlide(5)"><i class="fas fa-chess-knight"></i>Análise de Mercado</div>
+            <div class="nav-item" onclick="showSlide(6)"><i class="fas fa-file-invoice-dollar"></i>Balanço & DFC</div>
+            <div class="nav-item" onclick="showSlide(7)"><i class="fas fa-chart-bar"></i>Resultado (DRE)</div>
+            <div class="nav-item" onclick="showSlide(8)"><i class="fas fa-money-bill-wave"></i>Geração de Caixa</div>
+            <div class="nav-item" onclick="showSlide(9)"><i class="fas fa-balance-scale-right"></i>Endividamento</div>
+            <div class="nav-item" onclick="showSlide(10)"><i class="fas fa-gem"></i>PL Tangível & ROIC</div>
+            <div class="nav-item" onclick="showSlide(11)"><i class="fas fa-network-wired"></i>Intercompany</div>
+            <div class="nav-item" onclick="showSlide(12)"><i class="fas fa-columns"></i>Peers Comparativo</div>
+            <div class="nav-item" onclick="showSlide(13)"><i class="fas fa-gavel"></i>Parecer Final</div>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-info">
+                <h1>Grupo TechCorp S.A.</h1>
+                <div style="display:flex; gap:12px; margin-top:4px;">
+                    <span class="badge warning"><i class="fas fa-circle" style="font-size:6px;"></i> Em Análise</span>
+                    <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">CNPJ: 12.345.678/0001-90</span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-outline"><i class="fas fa-share-alt"></i> Compartilhar</button>
+                <button class="btn btn-primary"><i class="fas fa-download"></i> Exportar PDF</button>
+            </div>
+        </header>
+
+        <div class="slides-container" id="slides-container">
+            
+            <!-- SLIDE 1: Sumário Executivo -->
+            <section class="slide active" id="slide-1">
+                <div class="slide-header">
+                    <h2>SUMÁRIO EXECUTIVO</h2>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1.4fr 1fr; gap: 32px;">
+                    
+                    <!-- LEFT COLUMN -->
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        
+                        <!-- Dados Básicos -->
+                        <div>
+                            <div class="section-subtitle">Dados Cadastrais</div>
+                            <div class="table-responsive">
+                                <table class="table-borderless">
+                                    <tbody>
+                                        <tr>
+                                            <td style="width: 20%;"><b>Razão Social</b></td>
+                                            <td style="width: 30%;">Empresa Exemplo S.A.</td>
+                                            <td style="width: 20%;"><b>CNPJ</b></td>
+                                            <td style="width: 30%;">00.000.000/0001-00</td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>Risco Atual</b></td>
+                                            <td>R$ 150,0 M</td>
+                                            <td><b>Rating</b></td>
+                                            <td>A+</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Pleito -->
+                        <div>
+                            <div class="section-subtitle"></div>
+                            <ul class="dense-list" style="margin-left: 8px;">
+                                <li style="display: flex; align-items: center; gap: 8px;">
+                                    
+                                    <b>Pleito:</b> 
+                                    <span class="badge primary">Cliente novo</span>
+                                </li>
+                            </ul>
+                            
+                            <div style="display: flex; gap: 8px; margin-top: 12px; margin-left: 8px;">
+                                 
+                                <div class="table-responsive" style="flex: 1;">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Produto</th>
+                                                <th>Limite Atual</th>
+                                                <th>Risco Atual</th>
+                                                <th>Limite Proposto</th>
+                                                <th>Variação (R$)</th>
+                                                <th>Avalistas</th>
+                                                <th>Prazos</th>
+                                                <th>Garantias</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Capital de Giro</td>
+                                                <td>R$ 50M</td>
+                                                <td>R$ 45M</td>
+                                                <td>R$ 70M</td>
+                                                <td class="text-success">+R$ 20M</td>
+                                                <td>Controladores</td>
+                                                <td>72m</td>
+                                                <td>AF (Imóvel)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Conta Garantida</td>
+                                                <td>R$ 30M</td>
+                                                <td>R$ 20M</td>
+                                                <td>R$ 50M</td>
+                                                <td class="text-success">+R$ 20M</td>
+                                                <td>Controladores</td>
+                                                <td>12m</td>
+                                                <td>Recebíveis</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 8px; margin-top: 16px; margin-left: 8px;">
+                                
+                                <p style="font-size: 0.95rem; color: var(--text-main);">
+                                    <b>Proposta Comercial:</b> 
+                                    A proposta visa majorar as linhas de crédito para suportar o plano de expansão da planta industrial em Campinas, além de alongar o perfil da dívida vincenda no próximo semestre, alinhando com a geração de caixa futura.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Centro/Direita -->
+                        <div>
+                            <div class="section-subtitle">Centro/Direita [Sumário Executivo]:</div>
+                            <ol class="dense-list" style="padding-left: 20px; list-style: decimal;">
+                                <p><b>Business Model:</b> Indústria de bens de capital focada em contratos B2B de longo prazo, com alta fidelização.</p>
+                                <p><b>Use of Proceeds:</b> Refinanciamento de dívida de curto prazo e CAPEX de expansão produtiva.</p>
+                                <p><b>Desempenho Financeiro Recente:</b> Crescimento de 15% na receita líquida YoY e expansão da margem EBITDA em 200 bps.</p>
+                                <p><b>Principais Riscos:</b> Concentração de matéria-prima importada (exposição cambial) e alta concorrência asiática.</p>
+                                <p><b>Principais Mitigantes:</b> Hedge natural de exportações (30% da receita) e barreiras regulatórias locais.</p>
+                            </ol>
+                        </div>
+
+                        <!-- Rating & Resumo -->
+                        <div style="display: flex; gap: 8px; margin-left: 8px;">
+                            
+                            <div style="flex: 1; display: flex; flex-direction: column; gap: 16px;">
+                                <div>
+                                    <b>Rating Atual:</b>  <span class="badge primary">A+</span> &nbsp;&nbsp;|&nbsp;&nbsp; <b>Calculado:</b>  <span class="badge primary">A-</span> &nbsp;&nbsp;|&nbsp;&nbsp; <b>Proposto:</b>  <span class="badge primary">A</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 8px; margin-left: 8px;">
+                           
+                            <p style="font-size: 0.95rem;">
+                                <b>Resumo executivo / IATas:</b> O comitê anterior demonstrou conforto com a governança da companhia, porém ressaltou a necessidade de monitoramento da alavancagem pós-CAPEX.
+                            </p>
+                        </div>
+
+                        <!-- Alertas -->
+                        <div style="margin-top: 16px;">
+                            <div class="section-subtitle">Tabela simples de alertas de monitoramento</div>
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Alerta (Covenant)</th>
+                                            <th>Limite</th>
+                                            <th>Status Atual</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Dívida Líquida / EBITDA</td>
+                                            <td><= 2.5x</td>
+                                            <td><span class="badge success">OK (1.47x)</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Índice de Cobertura de Juros (ICJ)</td>
+                                            <td>>= 1.5x</td>
+                                            <td><span class="badge success">OK (3.6x)</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT COLUMN -->
+                    <div style="display: flex; flex-direction: column; gap: 32px;">
+                        
+                        <!-- Financial Data Table -->
+                        <div class="table-responsive" style="border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                            <table style="font-size: 0.8rem;">
+                                <thead>
+                                    <tr>
+                                        <th style="background: rgba(0,0,0,0.04); font-size: 0.75rem;">GRUPO COMBINADO</th>
+                                        <th style="background: rgba(0,0,0,0.04); text-align: right; font-size: 0.75rem;">dez/23</th>
+                                        <th style="background: rgba(0,0,0,0.04); text-align: right; font-size: 0.75rem;">dez/24</th>
+                                        <th style="background: rgba(0,0,0,0.04); text-align: right; font-size: 0.75rem;">set/25</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>CLIENTES LÍQUIDO</td><td align="right">1.151,6</td><td align="right">2.325,2</td><td align="right">3.876,3</td></tr>
+                                    <tr><td>ESTOQUES</td><td align="right">2.066,0</td><td align="right">1.980,6</td><td align="right">2.636,4</td></tr>
+                                    <tr><td>FORNECEDORES</td><td align="right">2.850,6</td><td align="right">5.369,6</td><td align="right">6.619,6</td></tr>
+                                    <tr class="bg-gray-row"><td>ATIVO TOTAL</td><td align="right">4.780,2</td><td align="right">6.750,6</td><td align="right">9.334,7</td></tr>
+                                    <tr><td>ROI</td><td align="right">3.369,4</td><td align="right">4.207,5</td><td align="right">3.944,0</td></tr>
+                                    
+                                    <tr class="tr-highlight"><td>EBITDA</td><td align="right">739,9</td><td align="right">956,3</td><td align="right">867,1</td></tr>
+                                    <tr class="tr-sub-highlight"><td>MARGEM EBITDA</td><td align="right">22,0%</td><td align="right">22,7%</td><td align="right">22,0%</td></tr>
+                                    <tr><td>RESULTADO LÍQUIDO</td><td align="right">712,8</td><td align="right">81,5</td><td align="right">977,0</td></tr>
+                                    
+                                    <tr class="bg-gray-row" style="background: rgba(0,0,0,0.02); font-weight: normal;"><td>FCO</td><td align="right">994,4</td><td align="right">2.356,7</td><td align="right">-212,0</td></tr>
+                                    <tr class="bg-gray-row"><td>FC PÓS FINANCEIRO</td><td align="right">1.175,3</td><td align="right">1.218,9</td><td align="right">296,3</td></tr>
+                                    <tr><td>INVESTIMENTOS</td><td align="right">234,1</td><td align="right">205,3</td><td align="right">-616,7</td></tr>
+                                    <tr class="bg-gray-row"><td>FC PÓSINVESTIMENTOS</td><td align="right">941,2</td><td align="right">1.013,6</td><td align="right">-320,4</td></tr>
+                                    
+                                    <tr><td>BANCOS CP</td><td align="right">566,3</td><td align="right">0,0</td><td align="right">0,0</td></tr>
+                                    <tr><td>CAIXA</td><td align="right">120,5</td><td align="right">463,0</td><td align="right">440,8</td></tr>
+                                    <tr><td>BANCOS LÍQ. LP</td><td align="right">242,1</td><td align="right">0,0</td><td align="right">0,0</td></tr>
+                                    
+                                    <tr class="tr-highlight"><td>DÍV. LÍQUIDA</td><td align="right">687,8</td><td align="right">-463,0</td><td align="right">-440,8</td></tr>
+                                    <tr class="tr-sub-highlight"><td>DÍV. LÍQ. / EBITDA ANUALIZADO</td><td align="right">0,9x</td><td align="right">-0,5x</td><td align="right">-0,4x</td></tr>
+                                    
+                                    <tr><td>PL</td><td align="right">83,4</td><td align="right">245,5</td><td align="right">1.229,4</td></tr>
+                                    <tr><td>PL - DIFERIDO - IMPOSTOS RECUP.</td><td align="right">-326,3</td><td align="right">-88,2</td><td align="right">808,5</td></tr>
+                                    <tr><td>DIVIDENDOS DISTRIBUÍDOS</td><td align="right">0,0</td><td align="right">0,0</td><td align="right">0,0</td></tr>
+                                    <tr><td>PASSIVO CP + LP / PASSIVO TOTAL</td><td align="right">1,0</td><td align="right">1,0</td><td align="right">0,9</td></tr>
+                                    <tr><td>CCL</td><td align="right">-162,1</td><td align="right">-653,7</td><td align="right">403,2</td></tr>
+                                    
+                                    <tr><td colspan="4" style="border: none;"></td></tr>
+                                    
+                                    <tr><td style="border-top: 2px solid var(--border);">IMPOSTOS A RECUPERAR</td><td align="right" style="border-top: 2px solid var(--border);">409,4</td><td align="right" style="border-top: 2px solid var(--border);">327,4</td><td align="right" style="border-top: 2px solid var(--border);">410,9</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Endividamento Table -->
+                        <div class="table-responsive" style="border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                            <table style="font-size: 0.8rem;">
+                                <thead>
+                                    <tr>
+                                        <th style="background: rgba(0,0,0,0.04); font-size: 0.75rem;">Endividamento</th>
+                                        <th style="background: rgba(0,0,0,0.04); text-align: right; font-size: 0.75rem;">Set/25</th>
+                                        <th style="background: rgba(0,0,0,0.04); text-align: right; font-size: 0.75rem;">Set/25</th>
+                                        <th style="background: rgba(0,0,0,0.04); text-align: right; font-size: 0.75rem;">Set/25</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="bg-gray-row" style="background: rgba(0,0,0,0.02); font-weight: normal;"><td>Mútuo - Matriz</td><td align="right">877,4</td><td align="right">877,4</td><td align="right">877,4</td></tr>
+                                    <tr><td>Daycoval</td><td align="right">425,7</td><td align="right">425,7</td><td align="right">425,7</td></tr>
+                                    <tr><td>Safra</td><td align="right">155,0</td><td align="right">155,0</td><td align="right">155,0</td></tr>
+                                    <tr><td>Bradesco</td><td align="right">147,7</td><td align="right">147,7</td><td align="right">147,7</td></tr>
+                                    <tr><td>CCB</td><td align="right">141,8</td><td align="right">141,8</td><td align="right">141,8</td></tr>
+                                    <tr><td>Itaú</td><td align="right">119,8</td><td align="right">119,8</td><td align="right">119,8</td></tr>
+                                    <tr><td>Santander</td><td align="right">115,6</td><td align="right">115,6</td><td align="right">115,6</td></tr>
+                                    <tr><td>XCMG Bank</td><td align="right">101,0</td><td align="right">101,0</td><td align="right">101,0</td></tr>
+                                    <tr><td>BTG</td><td align="right">49,8</td><td align="right">49,8</td><td align="right">49,8</td></tr>
+                                    <tr class="bg-blue-row"><td>ABC</td><td align="right">40,0</td><td align="right">40,0</td><td align="right">40,0</td></tr>
+                                    <tr><td>Outros</td><td align="right">122,5</td><td align="right">122,5</td><td align="right">122,5</td></tr>
+                                    <tr class="tr-highlight"><td>TOTAL</td><td align="right">2.296,2</td><td align="right">2.296,2</td><td align="right">2.296,2</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- ABC Brasil Logo Text Mock -->
+                        <div style="display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; margin-top: -12px; margin-bottom: 24px; padding-right: 8px;">
+                            <div style="font-weight: 800; color: #a17a2a; font-family: 'Outfit', sans-serif; text-align: right; line-height: 0.9;">
+                                <div style="font-size: 0.8rem; letter-spacing: 1px;">BANCO</div>
+                                <div style="font-size: 2rem; letter-spacing: 2px;">ABC</div>
+                                <div style="font-size: 0.8rem; letter-spacing: 1px;">BRASIL</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Governança e Risco Estrutural -->
+            <section class="slide" id="slide-2">
+                <div class="slide-header">
+                    <h2>GOVERNANÇA E RISCO ESTRUTURAL</h2>
+                    <p style="color: var(--text-main);"><b>Principal take-away do slide:</b> Avaliar a qualidade da gestão, mapear os controladores e identificar eventuais riscos de sucessão ou contágio de partes relacionadas.</p>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 32px;">
+                    <!-- Metade Esquerda -->
+                    <div class="card glass">
+                        <h3 class="section-subtitle">Metade Esquerda [Organograma Societário e Caixa Único]</h3>
+                        <ul class="dense-list" style="margin-left: 12px; list-style-type: disc;">
+                            <li><b>Visual (Árvore Colorida):</b> Geradora de Caixa; Holdings Puras/Offshores; JVs/Coligadas; breve descrição da atividade; Sócios PF; free float. Percentuais de participação.</li>
+                        </ul>
+                        <div class="chart-box" style="height: 300px;">
+                            <canvas id="chartSocietario"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Metade Direita -->
+                    <div style="display: flex; flex-direction: column; gap: 24px;">
+                        <div class="card glass card-dense">
+                            <h3 class="section-subtitle">Topo Direito [UBO, Key-Person Risk, Sucessão e Partes Relacionadas]</h3>
+                            <ul class="dense-list" style="margin-left: 12px; list-style-type: disc;">
+                                <li>Identificação do <i>Ultimate Beneficial Owner</i>.</li>
+                                <li>O fundador centraliza tudo? Há risco/plano de sucessão formal (C-Level profissional)?</li>
+                                <li>Partes relacionadas relevantes.</li>
+                            </ul>
+                        </div>
+
+                        <div class="card glass card-dense">
+                            <h3 class="section-subtitle">Centro Direito [KYC / PLD / RSAC]</h3>
+                            <ul class="dense-list" style="margin-left: 12px; list-style-type: disc;">
+                                <li><b>Análise de Riscos Reputacionais e KYC:</b> apontamentos sobre eventuais processos judiciais relevantes, investigações ou contingências ambientais e fiscais dos sócios.</li>
+                            </ul>
+                        </div>
+
+                        <div class="card glass card-dense">
+                            <h3 class="section-subtitle">Rodapé Direito [Partes Relacionadas e Avalistas]</h3>
+                            <div class="table-responsive" style="margin-top: 8px;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Avalistas PF/PJ</th>
+                                            <th>Bens / Imóveis Líquidos Desonerados</th>
+                                            <th>Participações</th>
+                                            <th>Regime de Casamento</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>João Silva (PF)</td>
+                                            <td>R$ 15,0 M</td>
+                                            <td>60% AlphaTech</td>
+                                            <td>Comunhão Parcial</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Holding ABC (PJ)</td>
+                                            <td>R$ 45,0 M</td>
+                                            <td>100% Beta S.A.</td>
+                                            <td>-</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2b: Mercado de Capitais -->
+            <section class="slide" id="slide-3">
+                <div class="slide-header">
+                    <h2>MERCADO DE CAPITAIS E RISCO EXTERNO (Se aplicável)</h2>
+                    <p style="color: var(--text-main);"><b>Principal take-away do slide:</b> Visão de mercado aberto. Como os investidores, agências de rating e a tesouraria enxergam e precificam a empresa.</p>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 24px;">
+                    <!-- Topo Esquerdo -->
+                    <div class="card glass card-dense">
+                        <h3 class="section-subtitle">Topo Esquerdo [Ações e Bonds / Títulos de Dívida]</h3>
+                        <ul class="dense-list" style="margin-left: 12px; list-style-type: disc;">
+                            <li>Ações: Ticker, Market Cap, P/L, Volume médio negociado, Evolução da cotação (12m).</li>
+                            <li>Bonds/Notes Externas: Emissões ativas, Prazos (Maturity), Taxas (Yield to Maturity atual) e Moeda.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Topo Direito -->
+                    <div class="card glass card-dense">
+                        <h3 class="section-subtitle">Topo Direito [Emissões Estruturadas Locais]</h3>
+                        <ul class="dense-list" style="margin-left: 12px; list-style-type: disc;">
+                            <li>Precificações das posições de emissões de CRA, CRI, Debêntures... Quem são os coordenadores líderes?</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Centro -->
+                <div class="card glass card-dense">
+                    <h3 class="section-subtitle">Centro [Ratings Externos e CDS]</h3>
+                    <ul class="dense-list" style="margin-left: 12px; margin-bottom: 16px; list-style-type: disc;">
+                        <li>Notas de agências (Fitch, S&P, Moody's) e perspectiva (Estável, Positiva, Negativa).</li>
+                        <li>Cotação do CDS (Credit Default Swap) da empresa ou do país de origem (se aplicável).</li>
+                    </ul>
+                    <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 0;">
+                        <div style="border-top: 1px solid var(--border); padding-top: 16px;">
+                            <div class="kpi-label">Fitch Ratings</div>
+                            <div class="kpi-value">AA- (br)</div>
+                            <div class="kpi-sub text-muted">Perspectiva: Estável</div>
+                        </div>
+                        <div style="border-top: 1px solid var(--border); padding-top: 16px;">
+                            <div class="kpi-label">S&P Global</div>
+                            <div class="kpi-value">brAA</div>
+                            <div class="kpi-sub text-success">Perspectiva: Positiva</div>
+                        </div>
+                        <div style="border-top: 1px solid var(--border); padding-top: 16px;">
+                            <div class="kpi-label">CDS (Credit Default Swap)</div>
+                            <div class="kpi-value">145 bps</div>
+                            <div class="kpi-sub text-muted">Brasil 5Y (Referência)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: Modelo de Negócios -->
+            <section class="slide" id="slide-4">
+                <div class="slide-header">
+                    <h2>TESE DE INVESTIMENTO, MODELO DE NEGÓCIOS</h2>
+                    <p style="color: var(--text-main);"><b>Pergunta-chave do Slide:</b> Como a empresa opera, de onde vem o seu dinheiro?</p>
+                </div>
+
+                <div class="grid grid-3">
+                    <!-- Setor de Atividade -->
+                    <div class="card glass card-dense">
+                        <h3 class="section-subtitle">Setor de Atividade</h3>
+                        <ul class="dense-list" style="margin-left: 12px; list-style-type: disc;">
+                            <li>Detalhar o produto ou serviços oferecidos pela empresa.</li>
+                            <li>Nº de Plantas/CDs, Capacidade Operacional Instalada, % de Utilização.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Clientes & Receita -->
+                    <div class="card glass card-dense">
+                        <h3 class="section-subtitle">Clientes & Receita</h3>
+                        <ul class="dense-list" style="margin-left: 12px; list-style-type: disc;">
+                            <li><b>Grau de Concentração:</b> Listar o percentual de representatividade do Top clientes. (Varejo, BTB, BTC, Setor Público...)</li>
+                            <li>Listar os principais clientes (se não for pulverizado).</li>
+                            <li><b>Moeda de Faturamento:</b> Receita é em Reais ou atrelada ao Dólar/Euro (exportações)?</li>
+                        </ul>
+                    </div>
+
+                    <!-- Insumos & Opex -->
+                    <div class="card glass card-dense">
+                        <h3 class="section-subtitle">Insumos & Opex</h3>
+                        <ul class="dense-list" style="margin-left: 12px; list-style-type: disc;">
+                            <li><b>Principais Matérias Prima.</b></li>
+                            <li><b>Dependência de Moeda e Commodities?</b></li>
+                            <li><b>Dependência de Fornecedores:</b> Há risco de escassez?</li>
+                            <li><b>Poder de Barganha:</b> A empresa consegue repassar aumentos de custos aos clientes (pricing power) ou é tomadora de preços?</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Risco de Mercado e Exposição a Derivativos -->
+                <div class="card glass card-dense">
+                    <h3 class="section-subtitle">Risco de Mercado e Exposição a Derivativos</h3>
+                    <ul class="dense-list" style="margin-left: 12px; margin-bottom: 16px; list-style-type: disc;">
+                        <li>Tabela de Posição Consolidada: Exposição por indexador (Juros, Câmbio, Commodities).</li>
+                        <li>Abertura por prazo, Valor Notional (Principal) e Valor de Estratégia (MTM). A empresa faz hedge direcional (especulativo) ou apenas proteção de fluxo de caixa?</li>
+                    </ul>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Indexador / Risco</th>
+                                    <th>Estratégia (Hedge)</th>
+                                    <th>Valor Notional (Principal)</th>
+                                    <th>MTM (Mark-to-Market)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Câmbio (USD/BRL)</td>
+                                    <td>NDF (Proteção Passivo)</td>
+                                    <td>USD 50.000.000</td>
+                                    <td class="text-success">R$ + 2.500.000</td>
+                                </tr>
+                                <tr>
+                                    <td>Juros (CDI vs Pré)</td>
+                                    <td>Swap de Taxa de Juros</td>
+                                    <td>R$ 100.000.000</td>
+                                    <td class="text-danger">R$ - 850.000</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: Análise de Mercado -->
+            <section class="slide" id="slide-5">
+                <div class="slide-header">
+                    <h2>ANÁLISE DE MERCADO SETORIAL E FORÇAS COMPETITIVAS</h2>
+                    <p style="color: var(--text-main);"><b>Objetivo Narrativo:</b> Situar a empresa no macroambiente. "Quais são os ventos contra e a favor do setor em que a empresa opera e quão protegida ela está dos competidores?".</p>
+                </div>
+                
+                <div class="grid grid-2">
+                    <div class="card glass card-dense">
+                        <h3 class="section-subtitle">Tópicos e Temas (Bullets)</h3>
+                        <ul class="dense-list" style="margin-left: 12px; list-style-type: disc;">
+                            <li><b>Tipo de Demanda:</b> É cíclica (ex: construção civil), sazonal (ex: varejo de chocolate) ou perene (ex: transmissão de energia)?</li>
+                            <li>Desempenho recente do PIB setorial, taxas de juros, inflação de insumos específicos e tendências macroeconômicas.</li>
+                            <li>Ambiente regulatório (novas regras, exigências ambientais, licenças operacionais críticas).</li>
+                            <li>Barreiras de entrada e ameaça de novos concorrentes ou produtos substitutos no mercado em que a empresa opera.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card glass card-dense">
+                        <h3 class="section-subtitle">Estrutura de Tabelas Recomendadas</h3>
+                        <ul class="dense-list" style="margin-left: 12px; margin-bottom: 12px; list-style-type: disc;">
+                            <li><b>Tabela de Indicadores Macrosetoriais:</b> Comparativo histórico de variáveis exógenas que afetam diretamente o negócio (ex: preço de commodity base no mercado internacional, taxa de câmbio média, tarifas aduaneiras ou índices de inflação do setor, como INCC, IPCA ou IGP-M).</li>
+                        </ul>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Variável Exógena</th>
+                                        <th>2022</th>
+                                        <th>2023</th>
+                                        <th>Var YoY</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Aço Laminado (USD/ton)</td>
+                                        <td>$ 850</td>
+                                        <td>$ 780</td>
+                                        <td class="text-success">-8.2%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Câmbio Médio (BRL/USD)</td>
+                                        <td>5.16</td>
+                                        <td>4.99</td>
+                                        <td class="text-success">-3.3%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass card-dense">
+                    <h3 class="section-subtitle">Campos de Texto e Análise (Matriz de Porter)</h3>
+                    <ul class="dense-list" style="margin-left: 12px; margin-bottom: 16px; list-style-type: disc;">
+                        <li><b>Rivalidade entre Concorrentes:</b> Nível de agressividade de preço do setor.</li>
+                        <li><b>Poder de Barganha dos Clientes:</b> Grau de sensibilidade ao preço dos compradores.</li>
+                        <li><b>Poder de Barganha dos Fornecedores:</b> Concentração de fornecedores de insumos essenciais.</li>
+                        <li><b>Ameaça de Produtos Substitutos:</b> Soluções alternativas que podem tornar o produto obsoleto.</li>
+                        <li><b>Ameaça de Novos Entrantes:</b> Facilidade ou dificuldade de novos players entrarem no mesmo mercado.</li>
+                    </ul>
+                    <div class="grid grid-3" style="margin-bottom: 0;">
+                        <div style="border-top: 1px solid var(--border); padding-top: 12px;">
+                            <b>Rivalidade entre Concorrentes:</b> <span class="badge warning">Média</span>
+                        </div>
+                        <div style="border-top: 1px solid var(--border); padding-top: 12px;">
+                            <b>Poder de Barganha (Clientes):</b> <span class="badge danger">Alto</span>
+                        </div>
+                        <div style="border-top: 1px solid var(--border); padding-top: 12px;">
+                            <b>Poder de Barganha (Fornecedores):</b> <span class="badge warning">Médio</span>
+                        </div>
+                        <div>
+                            <b>Ameaça de Substitutos:</b> <span class="badge success">Baixa</span>
+                        </div>
+                        <div style="grid-column: span 2;">
+                            <b>Ameaça de Novos Entrantes:</b> <span class="badge success">Baixa</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5/6: Demonstrações Financeiras -->
+            <section class="slide" id="slide-6">
+                <div class="slide-header">
+                    <h2>DEMONSTRAÇÕES FINANCEIRAS (BP e DFC)</h2>
+                    <p>Dados consolidados do balanço patrimonial e do fluxo de caixa dos últimos anos.</p>
+                </div>
+
+                <div class="card glass">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 class="card-title">Evolução Patrimonial Consolidada (R$ Milhões)</h3>
+                        <div class="badge success">Auditado KPMG</div>
+                    </div>
+                    <div class="chart-box large">
+                        <canvas id="chartBalanco"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: DRE -->
+            <section class="slide" id="slide-7">
+                <div class="slide-header">
+                    <h2>PERFORMANCE DE RESULTADO - DRE</h2>
+                    <p>Evolução das receitas, custos e margens operacionais.</p>
+                </div>
+
+                <div class="grid grid-3">
+                    <div class="card glass">
+                        <div class="kpi-label">Receita Líquida (TTM)</div>
+                        <div class="kpi-value">R$ 850,5 M</div>
+                        <div class="kpi-sub text-success"><i class="fas fa-level-up-alt"></i> +14.2% YoY</div>
+                    </div>
+                    <div class="card glass">
+                        <div class="kpi-label">EBITDA (TTM)</div>
+                        <div class="kpi-value">R$ 153,0 M</div>
+                        <div class="kpi-sub text-success"><i class="fas fa-level-up-alt"></i> Margem de 18%</div>
+                    </div>
+                    <div class="card glass">
+                        <div class="kpi-label">Despesa Financeira Líquida</div>
+                        <div class="kpi-value text-danger">- R$ 42,5 M</div>
+                        <div class="kpi-sub text-muted">Índice Cobertura de Juros: 3.6x</div>
+                    </div>
+                </div>
+
+                <div class="card glass">
+                    <h3 class="card-title">Evolução Receita Líquida x Margem EBITDA</h3>
+                    <div class="chart-box">
+                        <canvas id="chartDRE"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: Geração de Caixa Livre -->
+            <section class="slide" id="slide-8">
+                <div class="slide-header">
+                    <h2>GERAÇÃO DE CAIXA LIVRE (FCF)</h2>
+                    <p>Reconstrução do caminho do lucro operacional até o caixa real.</p>
+                </div>
+
+                <div class="card glass">
+                    <h3 class="card-title">Waterfall do Fluxo de Caixa Livre (Ano Base 2023 - R$ Milhões)</h3>
+                    <div class="chart-box large">
+                        <canvas id="chartCashflow"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 9: Endividamento -->
+            <section class="slide" id="slide-9">
+                <div class="slide-header">
+                    <h2>ENDIVIDAMENTO E QUALIDADE DA DÍVIDA</h2>
+                    <p>Cruzamento contábil vs SCR Bacen e cronograma de amortizações.</p>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="card glass">
+                        <h3 class="card-title">Perfil e Custo da Dívida</h3>
+                        <table style="margin-top:16px;">
+                            <tbody>
+                                <tr>
+                                    <td>Dívida Bruta</td>
+                                    <td><b style="font-size:1.1rem">R$ 310,0 M</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Caixa e Equivalentes</td>
+                                    <td class="text-success"><b style="font-size:1.1rem">R$ 85,0 M</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Dívida Líquida</td>
+                                    <td><b style="font-size:1.1rem">R$ 225,0 M</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Alavancagem (DL / EBITDA)</td>
+                                    <td class="text-warning"><b style="font-size:1.1rem">1.47x</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Custo Médio da Dívida</td>
+                                    <td>CDI + 2.1%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="font-size:0.85rem; color:var(--success); margin-top:12px;"><i class="fas fa-check-circle"></i> Alinhado perfeitamente com os registros do SCR Bacen (Data Base: Dez/23).</p>
+                    </div>
+                    <div class="card glass">
+                        <h3 class="card-title">Cronograma de Amortização (R$ Milhões)</h3>
+                        <div class="chart-box" style="height: 220px;">
+                            <canvas id="chartAmortizacao"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: PL Tangível e Retorno -->
+            <section class="slide" id="slide-10">
+                <div class="slide-header">
+                    <h2>PL TANGÍVEL E RETORNO (ROIC)</h2>
+                    <p>Limpeza de ativos intangíveis para encontrar o patrimônio líquido real.</p>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="card glass">
+                        <h3 class="card-title">Ajuste do Patrimônio Líquido</h3>
+                        <div style="margin-top: 24px;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--border)">
+                                <span>(+) Patrimônio Líquido Contábil</span>
+                                <b>R$ 420.000.000</b>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:12px; color:var(--danger)">
+                                <span>(-) Ágio na aquisição de controladas</span>
+                                <b>- R$ 45.000.000</b>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:12px; color:var(--danger); padding-bottom:12px; border-bottom:1px solid var(--border)">
+                                <span>(-) Ativos Fiscais Diferidos (Dif. Recup)</span>
+                                <b>- R$ 15.000.000</b>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; font-size:1.2rem; color:var(--primary); font-weight:700;">
+                                <span>(=) PL Tangível Ajustado</span>
+                                <b>R$ 360.000.000</b>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card glass">
+                        <h3 class="card-title">Retorno sobre Capital Investido (ROIC)</h3>
+                        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%;">
+                            <div style="font-size: 3.5rem; font-weight:700; color:var(--success); font-family:'Outfit'">22.4%</div>
+                            <div style="color:var(--text-muted); margin-top:8px;">Custo de Capital (WACC): 14.2%</div>
+                            <div class="badge success" style="margin-top:16px;">Geração de Valor Econômico Positiva (EVA)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: Intercompany -->
+            <section class="slide" id="slide-11">
+                <div class="slide-header">
+                    <h2>CONTÁGIO DE GRUPO E OPERAÇÕES INTERCOMPANY</h2>
+                    <p>Investigação de fluxos de caixa drenados para coligadas e holding.</p>
+                </div>
+
+                <div class="card glass">
+                    <h3 class="card-title">Mapeamento de Mútuos e Avais Concedidos</h3>
+                    <div class="table-responsive" style="margin-top:16px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Empresa do Grupo</th>
+                                    <th>Relação Societária</th>
+                                    <th>Mútuos (R$)</th>
+                                    <th>Avais Prestados (R$)</th>
+                                    <th>Risco Avaliado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>AlphaTech Logistics S.A.</td>
+                                    <td>Controlada (100%)</td>
+                                    <td>R$ 12.000.000</td>
+                                    <td>R$ 5.000.000</td>
+                                    <td><span class="badge success">Baixo</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Alpha Real Estate SPE</td>
+                                    <td>Coligada (30%)</td>
+                                    <td>R$ 0</td>
+                                    <td>R$ 25.000.000</td>
+                                    <td><span class="badge warning">Médio</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12: Peers -->
+            <section class="slide" id="slide-12">
+                <div class="slide-header">
+                    <h2>COMPARATIVO DE PEERS (SETORIAL)</h2>
+                    <p>Confronto de números de margem, endividamento e limites de crédito.</p>
+                </div>
+
+                <div class="card glass">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Indicador</th>
+                                    <th style="color:var(--primary); font-size:1rem;">AlphaTech (Alvo)</th>
+                                    <th>Concorrente A (BetaInd)</th>
+                                    <th>Média Setorial</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Margem EBITDA</td>
+                                    <td style="color:var(--success); font-weight:600;">18.0%</td>
+                                    <td>15.2%</td>
+                                    <td>16.5%</td>
+                                </tr>
+                                <tr>
+                                    <td>Alavancagem (DL/EBITDA)</td>
+                                    <td style="color:var(--success); font-weight:600;">1.47x</td>
+                                    <td>2.10x</td>
+                                    <td>1.95x</td>
+                                </tr>
+                                <tr>
+                                    <td>Rating (Banco)</td>
+                                    <td style="color:var(--primary); font-weight:600;">A+</td>
+                                    <td>A-</td>
+                                    <td>A</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 13: Parecer Final -->
+            <section class="slide" id="slide-13">
+                <div class="slide-header">
+                    <h2>RECOMENDAÇÃO E PARECER FINAL</h2>
+                    <p>Diagnóstico final, veredito e condições de aprovação do crédito.</p>
+                </div>
+
+                <div class="grid grid-1">
+                    <div class="card glass parecer-alert">
+                        <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+                            <div style="font-size:2.5rem; color:var(--success)"><i class="fas fa-check-circle"></i></div>
+                            <div>
+                                <h3 style="font-size:1.5rem; color:var(--success); font-weight: 700;">PARECER FAVORÁVEL À APROVAÇÃO</h3>
+                                <p style="color:var(--text-main); margin-top:4px; font-weight: 600;">Operação R$ 120.000.000 | Prazo 72m | CDI + 2.8% a.a.</p>
+                            </div>
+                        </div>
+                        <div style="color:var(--text-muted); line-height:1.7;">
+                            <p>Após avaliação criteriosa, a área de crédito recomenda a aprovação. A empresa demonstra robusta geração de caixa operacional (FCF) e alavancagem totalmente controlada (1.47x DL/EBITDA).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- App Logic & Charts -->
+    <script>
+        // Navigation Logic
+        function showSlide(index) {
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById(`slide-${index}`).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // Global Chart Defaults for Clean Light Theme
+        Chart.defaults.color = '#475569';
+        Chart.defaults.borderColor = 'rgba(0, 0, 0, 0.08)';
+
+        // SLIDE 2: Cap Table (Doughnut)
+        new Chart(document.getElementById('chartSocietario'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Família Fundadora', 'Fundo Private Equity X', 'Free Float', 'Diretoria'],
+                datasets: [{
+                    data: [55, 25, 15, 5],
+                    backgroundColor: ['#0f172a', '#3b82f6', '#059669', '#d97706'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+        });
+
+        // SLIDE 5: Balanço Patrimonial (Stacked Bar)
+        new Chart(document.getElementById('chartBalanco'), {
+            type: 'bar',
+            data: {
+                labels: ['2021', '2022', '2023'],
+                datasets: [
+                    { label: 'Ativo Circulante', data: [210, 250, 280], backgroundColor: '#3b82f6' },
+                    { label: 'Ativo Não Circulante', data: [400, 420, 480], backgroundColor: '#0f172a' },
+                    { label: 'Passivo Circulante', data: [150, 180, 190], backgroundColor: '#ef4444' },
+                    { label: 'Passivo Não Circ.', data: [160, 150, 150], backgroundColor: '#991b1b' },
+                    { label: 'Patrimônio Líquido', data: [300, 340, 420], backgroundColor: '#059669' }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: false }, y: { stacked: false } } }
+        });
+
+        // SLIDE 7: DRE (Combo Line/Bar)
+        new Chart(document.getElementById('chartDRE'), {
+            type: 'bar',
+            data: {
+                labels: ['1T23', '2T23', '3T23', '4T23'],
+                datasets: [
+                    {
+                        type: 'line',
+                        label: 'Margem EBITDA (%)',
+                        data: [16.5, 17.0, 17.8, 18.2],
+                        borderColor: '#059669',
+                        borderWidth: 3,
+                        yAxisID: 'y1'
+                    },
+                    {
+                        type: 'bar',
+                        label: 'Receita Líquida (R$ M)',
+                        data: [195, 210, 215, 230],
+                        backgroundColor: '#0f172a',
+                        borderRadius: 4,
+                        yAxisID: 'y'
+                    }
+                ]
+            },
+            options: { 
+                responsive: true, maintainAspectRatio: false,
+                scales: {
+                    y: { type: 'linear', position: 'left' },
+                    y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false } }
+                }
+            }
+        });
+
+        // SLIDE 8: Cashflow Waterfall (Bar approximation)
+        new Chart(document.getElementById('chartCashflow'), {
+            type: 'bar',
+            data: {
+                labels: ['EBITDA', 'IR/CSLL Pago', 'Var. Capital Giro', 'CAPEX Manutenção', 'Fluxo Caixa Livre (FCF)'],
+                datasets: [{
+                    data: [153, -25, -15, -45, 68],
+                    backgroundColor: ['#0f172a', '#ef4444', '#ef4444', '#ef4444', '#059669'],
+                    borderRadius: 4
+                }]
+            },
+            options: { 
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // SLIDE 9: Amortização (Bar)
+        new Chart(document.getElementById('chartAmortizacao'), {
+            type: 'bar',
+            data: {
+                labels: ['2024', '2025', '2026', '2027', '2028+'],
+                datasets: [{
+                    label: 'Vencimentos da Dívida',
+                    data: [45, 120, 60, 45, 40],
+                    backgroundColor: ['#059669', '#ef4444', '#d97706', '#0f172a', '#0f172a'],
+                    borderRadius: 4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+    </script>
+</body>
+</html>
